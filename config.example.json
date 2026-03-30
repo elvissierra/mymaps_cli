@@ -1,0 +1,9 @@
+{
+  "default_category": "sightseeing",
+  "categories": {
+    "food": ["ramen", "sushi", "cafe", "coffee", "restaurant", "bbq", "bakery", "izakaya"],
+    "sightseeing": ["temple", "shrine", "museum", "garden", "castle", "tower", "landmark", "park"],
+    "hiking": ["trail", "mountain", "hike", "summit", "forest", "trek"],
+    "swimming": ["beach", "pool", "swim", "onsen", "hot spring", "lagoon", "bay"]
+  }
+}

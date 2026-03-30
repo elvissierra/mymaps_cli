@@ -1,0 +1,2 @@
+[console_scripts]
+gmaps-mymaps = gmaps_mymaps_cli.main:app
