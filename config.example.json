@@ -1,9 +1,21 @@
 {
   "default_category": "sightseeing",
   "categories": {
-    "food": ["ramen", "sushi", "cafe", "coffee", "restaurant", "bbq", "bakery", "izakaya"],
-    "sightseeing": ["temple", "shrine", "museum", "garden", "castle", "tower", "landmark", "park"],
-    "hiking": ["trail", "mountain", "hike", "summit", "forest", "trek"],
-    "swimming": ["beach", "pool", "swim", "onsen", "hot spring", "lagoon", "bay"]
+    "food": {
+      "keywords": ["ramen", "sushi", "cafe", "coffee", "restaurant", "bbq", "bakery", "izakaya", "pizza", "yakitori", "bar", "pub", "bistro", "diner", "grill", "noodle", "curry", "tempura", "udon", "soba", "tonkatsu", "gyoza", "takoyaki", "okonomiyaki", "wagashi", "matcha", "tea house", "food hall", "market"],
+      "icon": "https://maps.google.com/mapfiles/kml/shapes/dining.png"
+    },
+    "sightseeing": {
+      "keywords": ["temple", "shrine", "museum", "garden", "castle", "tower", "landmark", "park", "palace", "monument", "square", "plaza", "bridge", "gate", "pagoda", "street", "district", "market", "shopping"],
+      "icon": "https://maps.google.com/mapfiles/kml/shapes/camera.png"
+    },
+    "hiking": {
+      "keywords": ["trail", "mountain", "mount", "hike", "summit", "forest", "trek", "waterfall", "gorge", "valley", "ridge", "peak"],
+      "icon": "https://maps.google.com/mapfiles/kml/shapes/hiker.png"
+    },
+    "swimming": {
+      "keywords": ["beach", "pool", "swim", "onsen", "hot spring", "lagoon", "bay", "lake", "river", "coast"],
+      "icon": "https://maps.google.com/mapfiles/kml/shapes/water.png"
+    }
   }
 }

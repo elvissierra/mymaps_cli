@@ -1,3 +1,6 @@
 __pycache__
 maps/
 out/
+.claude/auto-memory/dirty-files
+CLAUDE.md
+.DS_store

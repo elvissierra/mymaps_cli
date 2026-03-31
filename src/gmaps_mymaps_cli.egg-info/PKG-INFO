@@ -9,21 +9,7 @@ Requires-Dist: simplekml<2.0,>=1.3.6
 
 # gmaps-mymaps-cli
 
-A small Python CLI that converts Google Maps Saved list exports into import-ready files for Google My Maps.
-
-## Why this approach
-
-Google Takeout can export your saved places, and Google My Maps can import files such as CSV and KML. This tool sits in the middle: it reads the Takeout export, filters a list by name, classifies places into categories, and writes My Maps-friendly outputs.
-
-## Initial scope (v0.1)
-
-- Read Google Takeout JSON exports from a folder or file path
-- Filter to one list name
-- Classify places using keyword rules
-- Write:
-  - one combined CSV
-  - one CSV per category
-  - one KML file
+A Python CLI that converts Google Maps Saved list CSV exports (from Google Takeout) into import-ready files for Google My Maps, with places auto-classified into category layers with custom icons.
 
 ## Install
 
@@ -34,27 +20,45 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-## Example
+## Usage
 
 ```bash
 gmaps-mymaps build \
-  --input ./takeout \
-  --list-name "Nijon drop" \
+  --input "./maps/Nihon drop.csv" \
   --output-dir ./out \
   --config ./config.example.json
 ```
 
+## Input
+
+Google Takeout CSV with columns: `Title, Note, URL, Tags, Comment`
+
 ## Output
 
-- `all_places.csv`
-- `food.csv`
-- `sightseeing.csv`
-- `hiking.csv`
-- `swimming.csv`
-- `nijon_drop.kml`
+- `all_places.csv` — combined CSV with category tags
+- `{category}.csv` — one CSV per category (import each as a My Maps layer)
+- `{name}.kml` — KML with folders per category and custom icons
 
-## Notes
+## Config (`config.example.json`)
 
-- CSV is easiest to inspect and debug.
-- KML is more map-native and can preserve folder/category structure more naturally.
-- My Maps can import files into layers. A good workflow is one My Map with one layer per category.
+Each category has:
+- `keywords` — list of strings matched against title, note, and tags for classification
+- `icon` — KML icon URL for map styling
+
+```json
+{
+  "default_category": "sightseeing",
+  "categories": {
+    "food": {
+      "keywords": ["ramen", "sushi", "cafe", "restaurant", ...],
+      "icon": "https://maps.google.com/mapfiles/kml/shapes/dining.png"
+    }
+  }
+}
+```
+
+## My Maps workflow
+
+1. Create a new My Map at [mymaps.google.com](https://mymaps.google.com)
+2. Import each `{category}.csv` as a separate layer
+3. My Maps will geocode the places by title automatically

@@ -9,19 +9,29 @@ import simplekml
 
 from .models import PlaceRecord
 
+# CSV columns that My Maps expects for import
+MYMAPS_COLUMNS = ["Title", "Note", "URL", "Tags", "Comment"]
+
 
 def write_combined_csv(records: Iterable[PlaceRecord], output_path: Path) -> None:
-    rows = [r.to_dict() for r in records]
-    if not rows:
-        raise ValueError("No records to write.")
+    records = list(records)
+    if not records:
+        return
 
     with output_path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer = csv.DictWriter(f, fieldnames=MYMAPS_COLUMNS)
         writer.writeheader()
-        writer.writerows(rows)
+        for r in records:
+            writer.writerow({
+                "Title": r.title,
+                "Note": r.note,
+                "URL": r.url,
+                "Tags": r.category,
+                "Comment": r.comment,
+            })
 
 
-def write_category_csvs(records: Iterable[PlaceRecord], output_dir: Path) -> None:
+def write_category_csvs(records: Iterable[PlaceRecord], output_dir: Path) -> dict[str, int]:
     grouped: dict[str, list[PlaceRecord]] = defaultdict(list)
     for record in records:
         grouped[record.category].append(record)
@@ -29,21 +39,31 @@ def write_category_csvs(records: Iterable[PlaceRecord], output_dir: Path) -> Non
     for category, items in grouped.items():
         write_combined_csv(items, output_dir / f"{category}.csv")
 
+    return {cat: len(items) for cat, items in grouped.items()}
+
 
 def write_kml(records: Iterable[PlaceRecord], output_path: Path) -> None:
     kml = simplekml.Kml()
     folders: dict[str, simplekml.Folder] = {}
+    styles: dict[str, simplekml.Style] = {}
 
     for record in records:
-        folder = folders.setdefault(record.category, kml.newfolder(name=record.category.title()))
+        if record.category not in folders:
+            folders[record.category] = kml.newfolder(name=record.category.title())
+        if record.category not in styles and record.icon:
+            style = simplekml.Style()
+            style.iconstyle.icon.href = record.icon
+            styles[record.category] = style
+
+        folder = folders[record.category]
         pnt = folder.newpoint(name=record.title)
-        if record.longitude is not None and record.latitude is not None:
-            pnt.coords = [(record.longitude, record.latitude)]
+
+        if record.category in styles:
+            pnt.style = styles[record.category]
+
         description_bits = []
-        if record.address:
-            description_bits.append(f"Address: {record.address}")
-        if record.google_maps_url:
-            description_bits.append(f"Google Maps: {record.google_maps_url}")
+        if record.url:
+            description_bits.append(f"Google Maps: {record.url}")
         if record.note:
             description_bits.append(f"Note: {record.note}")
         pnt.description = "\n".join(description_bits)
